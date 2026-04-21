@@ -37,6 +37,7 @@ class Settings:
     raw_snippet_limit: int
     timeline_limit: int
     log_level: str
+    stderr_log_enabled: bool
     log_dir: Path
     debug_dir: Path
     search_suffix: str
@@ -58,6 +59,7 @@ def get_settings() -> Settings:
         raw_snippet_limit=_read_int("TRACKING_MCP_RAW_SNIPPET_LIMIT", 4000),
         timeline_limit=_read_int("TRACKING_MCP_TIMELINE_LIMIT", 5),
         log_level=os.getenv("TRACKING_MCP_LOG_LEVEL", "INFO").upper(),
+        stderr_log_enabled=_read_bool("TRACKING_MCP_STDERR_LOG_ENABLED", False),
         log_dir=project_root / "logs",
         debug_dir=project_root / os.getenv("TRACKING_MCP_DEBUG_DIR", "debug_artifacts"),
         search_suffix=os.getenv("TRACKING_MCP_SEARCH_SUFFIX", "").strip(),

@@ -159,9 +159,12 @@ tracking-mcp-server
 说明：
 
 - 服务使用 STDIO 进行 MCP 通信
+- STDIO 按 MCP 官方常见形式使用“一行一个 JSON 消息”
+- 兼容旧的 `Content-Length` 调试请求，但默认输出不再使用该分帧方式
 - 日志会写入项目根目录下的 `logs/tracking_mcp.log`
 - 失败调试产物会写入项目根目录下的 `debug_artifacts/`
 - 不要把普通调试信息打印到标准输出，否则会污染 MCP 协议流
+- 接入 Cherry Studio 等客户端时，不需要先手动运行服务进程，客户端会自行拉起
 
 ## 工具定义
 
@@ -195,7 +198,7 @@ tracking-mcp-server
   "ok": true,
   "status": "success",
   "source": "baidu_search_result_page",
-  "tracking_no": "YT8860548256557",
+  "tracking_no": "YT88605482XX557",
   "carrier": "圆通速递",
   "latest": {
     "time": "2026-04-20 下午03:58:35",
@@ -260,8 +263,9 @@ export TRACKING_MCP_SETTLE_DELAY_MS=1500
 export TRACKING_MCP_SETTLE_POLL_INTERVAL_MS=500
 export TRACKING_MCP_STABLE_ROUNDS_REQUIRED=2
 export TRACKING_MCP_CACHE_TTL_SECONDS=300
-export TRACKING_MCP_HEADLESS=1
+export TRACKING_MCP_HEADLESS=0
 export TRACKING_MCP_LOG_LEVEL=INFO
+export TRACKING_MCP_STDERR_LOG_ENABLED=0
 export TRACKING_MCP_DEBUG_DIR=debug_artifacts
 export TRACKING_MCP_SEARCH_SUFFIX=
 ```
@@ -271,6 +275,8 @@ export TRACKING_MCP_SEARCH_SUFFIX=
 - 默认直接搜索“单号本身”
 - 默认不会自动追加“快递单号”
 - 页面会轮询正文文本，尽量等到页面稳定或出现物流关键词后再解析
+- 默认不向标准错误输出日志，更适合 Cherry Studio 等 GUI MCP 客户端
+- 如果你想在终端里直接看运行日志，可以设 `TRACKING_MCP_STDERR_LOG_ENABLED=1`
 
 ## 人工验证建议
 

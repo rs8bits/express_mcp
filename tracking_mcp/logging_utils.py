@@ -32,10 +32,12 @@ def configure_logging(settings: Settings) -> logging.Logger:
     file_handler = logging.FileHandler(log_file, encoding="utf-8")
     file_handler.setFormatter(formatter)
 
-    stderr_handler = logging.StreamHandler(sys.stderr)
-    stderr_handler.setFormatter(formatter)
-
     logger.addHandler(file_handler)
-    logger.addHandler(stderr_handler)
+
+    if settings.stderr_log_enabled:
+        stderr_handler = logging.StreamHandler(sys.stderr)
+        stderr_handler.setFormatter(formatter)
+        logger.addHandler(stderr_handler)
+
     logger.info("日志已初始化，log_file=%s", log_file)
     return logger

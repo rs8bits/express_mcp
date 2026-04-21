@@ -17,21 +17,39 @@ def parse_args() -> argparse.Namespace:
 
 
 def encode_message(payload: Dict[str, Any]) -> bytes:
-    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    header = f"Content-Length: {len(body)}\r\n\r\n".encode("utf-8")
-    return header + body
+    return (
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        + b"\n"
+    )
 
 
 def read_message(stream) -> Optional[Dict[str, Any]]:
-    headers: Dict[str, str] = {}
     while True:
         line = stream.readline()
         if not line:
             return None
-        if line in (b"\r\n", b"\n"):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith((b"{", b"[")):
+            return json.loads(stripped.decode("utf-8"))
+        return _read_content_length_message(stream, line)
+
+
+def _read_content_length_message(stream, first_line: bytes) -> Optional[Dict[str, Any]]:
+    headers: Dict[str, str] = {}
+    current_line = first_line
+
+    while True:
+        decoded = current_line.decode("utf-8").strip()
+        if decoded:
+            key, _, value = decoded.partition(":")
+            headers[key.strip().lower()] = value.strip()
+        current_line = stream.readline()
+        if not current_line:
             break
-        key, _, value = line.decode("utf-8").partition(":")
-        headers[key.strip().lower()] = value.strip()
+        if current_line in (b"\r\n", b"\n"):
+            break
 
     content_length = int(headers.get("content-length", "0"))
     if content_length <= 0:
@@ -151,4 +169,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
