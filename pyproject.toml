@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracking-mcp"
+version = "0.1.0"
+description = "基于 Playwright 和百度搜索结果页的本地快递查询 MCP Server"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "playwright>=1.44,<2"
+]
+
+[project.scripts]
+tracking-mcp-server = "tracking_mcp.mcp.server:run"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["tracking_mcp*"]
+
